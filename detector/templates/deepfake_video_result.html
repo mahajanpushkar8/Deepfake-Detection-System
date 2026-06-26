@@ -1,0 +1,663 @@
+<!-- templates/deepfake_video_result.html (UPDATED • MATCH MAIN THEME • RESPONSIVE • CLEAN • NO BACKGROUND BLOBS) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepShield AI • Video Result</title>
+
+  <!-- Bootstrap + Icons + Font -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* ===== MAIN THEME (MIDNIGHT SUNSET) ===== */
+      --bg0:#07040F;
+      --bg1:#0A0B1D;
+      --bg0rgb: 7,4,15;
+
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+
+      --c1:#FBBF24;   /* amber */
+      --c2:#FB7185;   /* rose */
+      --c3:#A78BFA;   /* violet */
+      --ok:#22C55E;   /* green */
+      --bad:#FB7185;
+      --warn:#FBBF24;
+
+      --c1rgb: 251,191,36;
+      --c2rgb: 251,113,133;
+      --c3rgb: 167,139,250;
+      --okrgb: 34,197,94;
+
+      --panel: rgba(255,255,255,.075);
+      --panel2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+
+      --shadow: 0 22px 85px rgba(0,0,0,.55);
+      --shadow2: 0 12px 40px rgba(0,0,0,.35);
+
+      --r1: 26px;
+      --r2: 18px;
+
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+      --ring2: 0 0 0 .25rem rgba(var(--c1rgb), .18);
+    }
+
+    *{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    html{ scroll-behavior:smooth; }
+
+    body{
+      margin:0;
+      color: var(--txt);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(900px 650px at 10% 10%, rgba(var(--c1rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(var(--c2rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, rgba(var(--c3rgb), .16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* subtle noise */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.06;
+      mix-blend-mode: overlay;
+    }
+
+    /* subtle grid */
+    .grid{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:0;
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 54px 54px;
+      opacity: .14;
+      mask-image: radial-gradient(circle at 40% 20%, black 0%, transparent 70%);
+    }
+
+    .container-xl{ max-width: 1180px; position:relative; z-index:5; }
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      position: sticky;
+      top:0;
+      z-index: 2000;
+      background: rgba(var(--bg0rgb), .35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{
+      background: rgba(var(--bg0rgb), .70);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+    .brand-badge{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .18),
+        rgba(var(--c2rgb), .18),
+        rgba(var(--c3rgb), .16)
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      font-weight: 800;
+    }
+    .nav-link:hover{ background: rgba(255,255,255,.07); transform: translateY(-1px); }
+
+    @media (max-width: 992px){
+      .navbar .navbar-collapse{
+        background: rgba(var(--bg0rgb), .72);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        padding: .75rem;
+        margin-top: .75rem;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
+    /* ===== GLASS / CARDS ===== */
+    .glass{
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border: 1px solid var(--border);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+      position:relative;
+    }
+    .glass:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 20% 20%, rgba(var(--c1rgb), .16), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, rgba(var(--c2rgb), .14), transparent 55%),
+        radial-gradient(closest-side at 60% 90%, rgba(var(--c3rgb), .12), transparent 55%);
+      opacity:.55;
+      pointer-events:none;
+      transform: translateY(-10px);
+    }
+    .cardx{
+      border-radius: var(--r1);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      position:relative;
+      z-index:1;
+    }
+    .cardx:hover{ transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(255,255,255,.20); }
+
+    .border-glow{ position:relative; }
+    .border-glow:after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius: var(--r1);
+      padding: 1px;
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .45),
+        rgba(var(--c2rgb), .35),
+        rgba(var(--c3rgb), .30),
+        transparent 70%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      opacity: .35;
+      pointer-events:none;
+    }
+
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:.55rem;
+      padding:.42rem .82rem;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.88);
+      font-weight: 900;
+      font-size: .92rem;
+      user-select:none;
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:.55rem;
+      padding:.48rem .86rem;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      font-weight:900;
+      user-select:none;
+      font-size:.92rem;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .pill:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.08); }
+    .pill.ok{ border-color: rgba(var(--okrgb), .45); background: rgba(var(--okrgb), .12); }
+    .pill.bad{ border-color: rgba(var(--c2rgb), .55); background: rgba(var(--c2rgb), .12); }
+
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      padding: .55rem .9rem;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+    .btn-soft:focus{ box-shadow: var(--ring); }
+
+    .btn-brand{
+      border:0;
+      border-radius: 14px;
+      padding: .55rem .95rem;
+      font-weight: 900;
+      color:#120A12;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 14px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-brand:focus{ box-shadow: var(--shadow2), var(--ring2); }
+
+    .progress{
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .progress-bar{
+      background: linear-gradient(90deg, rgba(var(--c1rgb),.95), rgba(var(--c2rgb),.95), rgba(var(--c3rgb),.95));
+    }
+
+    .stat{
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      padding: 14px;
+      height:100%;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .stat:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,.18); }
+    .stat .num{ font-size:1.7rem; font-weight:900; letter-spacing:-.02em; }
+
+    /* video */
+    .video-wrap{ position:relative; border-radius:16px; overflow:hidden; }
+    .video-wrap video{
+      width:100%;
+      display:block;
+      border-radius:16px;
+      background: rgba(0,0,0,.25);
+      outline: none;
+    }
+    .vid-badge{
+      position:absolute; left:14px; top:14px;
+      padding:.45rem .85rem;
+      border-radius:999px;
+      background: rgba(0,0,0,.48);
+      border:1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-weight:900;
+      display:inline-flex; gap:.55rem; align-items:center;
+    }
+    .vid-badge.real{ border-color: rgba(var(--okrgb), .55); }
+    .vid-badge.fake{ border-color: rgba(var(--c2rgb), .60); }
+
+    /* donut */
+    .donut{
+      width: 132px; height: 132px;
+      border-radius:50%;
+      background: conic-gradient(var(--bad) 0deg, rgba(255,255,255,.12) 0deg);
+      border:1px solid rgba(255,255,255,.12);
+      display:grid; place-items:center;
+      box-shadow: var(--shadow2);
+      transition: transform .18s ease;
+    }
+    .donut:hover{ transform: scale(1.02); }
+    .donut-inner{
+      width: 102px; height: 102px;
+      border-radius:50%;
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.10);
+      display:grid; place-items:center;
+      text-align:center;
+      padding: 10px;
+    }
+
+    /* reveal */
+    .reveal{ opacity:0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    footer{
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(var(--bg0rgb), .35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255,255,255,.70);
+      position:relative;
+      z-index: 5;
+    }
+
+    @media (max-width: 992px){
+      .donut{ width: 120px; height:120px; }
+      .donut-inner{ width: 92px; height:92px; }
+    }
+    @media (max-width: 576px){
+      .pill{ font-size: .88rem; padding: .44rem .74rem; }
+      .stat .num{ font-size: 1.5rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid"></div>
+
+  <!-- NAV -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="/">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">Video Result <span class="muted2">(Fast Check)</span></small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-2"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/deepfake/"><i class="bi bi-image me-2"></i>Detect Image</a></li>
+          <li class="nav-item"><a class="nav-link" href="/deepfake_video/"><i class="bi bi-camera-video me-2"></i>Detect Video</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about/"><i class="bi bi-info-circle me-2"></i>About</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex gap-2 flex-wrap">
+            <button class="btn btn-soft btn-sm" type="button" onclick="copySummary()">
+              <i class="bi bi-clipboard me-1"></i>Copy Summary
+            </button>
+            <a class="btn btn-brand btn-sm" href="{% url 'deepfake_video' %}">
+              <i class="bi bi-arrow-repeat me-1"></i>Check Another
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container container-xl py-5">
+
+    <!-- SUMMARY -->
+    <div class="glass border-glow p-4 mb-4 reveal">
+      <div class="position-relative" style="z-index:1;">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h3 class="fw-bold mb-1">Overall <span class="grad-text">Result</span></h3>
+            <div class="text-white-50" style="line-height:1.8;">
+              {% if overall == "REAL" %}
+                <span class="badge bg-success">REAL</span>
+              {% else %}
+                <span class="badge bg-danger">FAKE</span>
+              {% endif %}
+              <span class="ms-2 muted">Fake ratio: {{ fake_ratio }}</span>
+              <span class="ms-2 muted">• Fast: first {{ max_seconds }}s</span>
+            </div>
+            <div class="muted2 small mt-2">
+              Fast mode samples limited frames for speed. For best accuracy, test a clear, short, high-quality video.
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            {% if overall == "REAL" %}
+              <span class="pill ok"><i class="bi bi-check2-circle"></i> Likely Real</span>
+            {% else %}
+              <span class="pill bad"><i class="bi bi-x-octagon"></i> Fake Detected</span>
+            {% endif %}
+            <span class="pill"><i class="bi bi-speedometer2"></i> Confidence: {{ confidence_pct }}%</span>
+            <span class="pill"><i class="bi bi-skip-forward"></i> Skip: {{ frame_skip }}</span>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-3 align-items-center">
+          <div class="col-lg-3 d-flex justify-content-center">
+            <div class="donut" id="donut">
+              <div class="donut-inner">
+                <div style="font-weight:900;font-size:1.1rem;">
+                  <span id="fakePct">{{ fake_pct }}</span>%
+                </div>
+                <div class="muted small">Fake Frames</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-9">
+            <div class="muted small mb-2">Frame Ratio</div>
+            <div class="progress mb-3">
+              <div class="progress-bar" id="ratioBar" style="width:0%"></div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="stat">
+                  <div class="muted">Fake</div>
+                  <div class="num" id="fakeCount" data-to="{{ fake_count }}">0</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="stat">
+                  <div class="muted">Real</div>
+                  <div class="num" id="realCount" data-to="{{ real_count }}">0</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="stat">
+                  <div class="muted">Total</div>
+                  <div class="num" id="totalCount" data-to="{{ total }}">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <span class="chip"><i class="bi bi-film"></i> Frame sampling</span>
+              <span class="chip"><i class="bi bi-cpu"></i> CNN scoring</span>
+              <span class="chip"><i class="bi bi-activity"></i> Aggregated result</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO + ACTIONS -->
+    <div class="row g-4">
+      <div class="col-lg-7 reveal">
+        <div class="cardx p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div class="fw-bold"><i class="bi bi-camera-video me-2"></i>Uploaded Video</div>
+            <span class="pill" id="remain"><i class="bi bi-clock"></i> --:--</span>
+          </div>
+
+          <div class="video-wrap">
+            {% if overall == "REAL" %}
+              <div class="vid-badge real"><i class="bi bi-check2-circle"></i> REAL</div>
+            {% else %}
+              <div class="vid-badge fake"><i class="bi bi-x-octagon"></i> FAKE</div>
+            {% endif %}
+
+            <video id="vid" controls playsinline>
+              <source src="{{ input_url }}">
+            </video>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <button class="btn btn-soft btn-sm" type="button" onclick="togglePlay()">
+              <i class="bi bi-play-fill me-1"></i>Play / Pause
+            </button>
+            <button class="btn btn-soft btn-sm" type="button" onclick="rewind10()">
+              <i class="bi bi-rewind me-1"></i>-10s
+            </button>
+            <button class="btn btn-soft btn-sm" type="button" onclick="forward10()">
+              <i class="bi bi-fast-forward me-1"></i>+10s
+            </button>
+
+            <a class="btn btn-soft btn-sm ms-lg-auto" target="_blank" href="{{ input_url }}">
+              <i class="bi bi-box-arrow-up-right me-1"></i>Open Video
+            </a>
+
+            {# OPTIONAL: if you have annotated output url in backend, use output_url variable #}
+            {% if output_url %}
+              <a class="btn btn-brand btn-sm" target="_blank" href="{{ output_url }}">
+                <i class="bi bi-download me-1"></i>Download Annotated
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 reveal">
+        <div class="cardx p-4 h-100">
+          <div class="fw-bold mb-2"><i class="bi bi-list-check me-2"></i>Recommended Next Steps</div>
+          <ul class="muted mb-0" style="line-height:1.9;">
+            {% for s in next_steps %}
+              <li class="mb-1">{{ s }}</li>
+            {% endfor %}
+          </ul>
+
+          <hr class="border border-white border-opacity-10 my-4">
+
+          <div class="muted small">Quick Actions</div>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-brand btn-sm" type="button" onclick="copySummary()">
+              <i class="bi bi-clipboard-check me-1"></i>Copy Result
+            </button>
+            <a class="btn btn-soft btn-sm" href="{% url 'deepfake_video' %}">
+              <i class="bi bi-arrow-repeat me-1"></i>New Check
+            </a>
+            <a class="btn btn-soft btn-sm" href="/image/">
+              <i class="bi bi-image me-1"></i>Try Image
+            </a>
+          </div>
+
+          <div class="muted2 small mt-3">
+            If the result is FAKE: avoid sharing, re-capture from the original camera, and escalate for review.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="py-4 mt-4">
+    <div class="container container-xl">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+          <div class="lh-1">
+            <div class="fw-bold">DeepShield AI</div>
+            <small class="text-white-50">Video Result • Responsive UI • Same Theme</small>
+          </div>
+        </div>
+        <div class="muted small">© <span id="yr"></span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 2500;">
+    <div id="toast" class="toast align-items-center text-bg-dark border border-opacity-10" role="alert">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg">Done</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // year
+    document.getElementById("yr").textContent = new Date().getFullYear();
+
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // reveal animation
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold: .12});
+    document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+    // donut + ratio bar
+    const fakePct = Number("{{ fake_pct }}") || 0;
+    const donut = document.getElementById("donut");
+    donut.style.background =
+      `conic-gradient(var(--bad) 0deg, var(--bad) ${fakePct*3.6}deg, rgba(255,255,255,.12) ${fakePct*3.6}deg)`;
+    document.getElementById("ratioBar").style.width = fakePct + "%";
+
+    // animated counters
+    function animateNum(el){
+      const to = Number(el.dataset.to || 0);
+      let cur = 0;
+      const step = Math.max(1, Math.round(to / 60));
+      const timer = setInterval(()=>{
+        cur += step;
+        if(cur >= to){ cur = to; clearInterval(timer); }
+        el.textContent = cur;
+      }, 16);
+    }
+    ["fakeCount","realCount","totalCount"].forEach(id => animateNum(document.getElementById(id)));
+
+    // countdown remaining for video
+    function fmt(sec){
+      sec = Math.max(0, Math.floor(sec || 0));
+      const m = String(Math.floor(sec/60)).padStart(2,"0");
+      const s = String(sec%60).padStart(2,"0");
+      return `${m}:${s}`;
+    }
+    const v = document.getElementById("vid");
+    const lbl = document.getElementById("remain");
+    const update = ()=>{
+      if(!v.duration || isNaN(v.duration)) { lbl.innerHTML = `<i class="bi bi-clock"></i> --:--`; return; }
+      lbl.innerHTML = `<i class="bi bi-clock"></i> ${fmt(v.duration - v.currentTime)}`;
+    };
+    v.addEventListener("loadedmetadata", update);
+    v.addEventListener("timeupdate", update);
+    v.addEventListener("pause", update);
+    v.addEventListener("ended", ()=> lbl.innerHTML = `<i class="bi bi-check2-circle"></i> 00:00`);
+
+    // video quick controls
+    function togglePlay(){ if(v.paused) v.play(); else v.pause(); }
+    function rewind10(){ v.currentTime = Math.max(0, v.currentTime - 10); }
+    function forward10(){ v.currentTime = Math.min(v.duration || (v.currentTime+10), v.currentTime + 10); }
+
+    // toast helper
+    const toastEl = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    const bsToast = new bootstrap.Toast(toastEl, {delay: 2400});
+    function toast(msg){
+      toastMsg.textContent = msg;
+      bsToast.show();
+    }
+
+    // copy summary
+    function copySummary(){
+      const text =
+`DeepShield AI • Deepfake Video Result
+Overall: {{ overall }}
+Fake ratio: {{ fake_ratio }}
+Confidence: {{ confidence_pct }}%
+Fake frames: {{ fake_count }}
+Real frames: {{ real_count }}
+Total frames: {{ total }}
+Processed first: {{ max_seconds }}s
+Frame skip: {{ frame_skip }}`;
+      navigator.clipboard.writeText(text).then(()=>{
+        toast("✅ Result copied!");
+      }).catch(()=>{
+        toast("❌ Copy failed");
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!-- templates/contact.html (UPDATED: BACKEND CONNECTED + FIX SELECT OPTION COLOR) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepShield AI • Contact Us</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070A1A; --bg1:#0B1A3A;
+      --glass: rgba(255,255,255,.075); --glass2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+      --c1:#4EE1FF; --c2:#A78BFA; --c3:#22C55E;
+      --shadow: 0 22px 80px rgba(0,0,0,.55);
+      --shadow2: 0 10px 35px rgba(0,0,0,.30);
+      --r1: 24px; --r2: 18px;
+      --ring: 0 0 0 .25rem rgba(78,225,255,.18);
+      --ring2: 0 0 0 .25rem rgba(167,139,250,.18);
+    }
+    [data-theme="sunset"]{
+      --bg0:#12060A; --bg1:#2A0B24;
+      --c1:#FFB86B; --c2:#FF5EA8; --c3:#7CFF6B;
+      --ring: 0 0 0 .25rem rgba(255,184,107,.18);
+      --ring2: 0 0 0 .25rem rgba(255,94,168,.18);
+    }
+
+    *{ font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body{
+      color: var(--txt);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(900px 650px at 10% 10%, color-mix(in srgb, var(--c1) 18%, transparent), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, color-mix(in srgb, var(--c2) 20%, transparent), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, color-mix(in srgb, var(--c3) 12%, transparent), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* Blobs */
+    .blob{
+      position: fixed; width:520px; height:520px;
+      border-radius:50%; filter: blur(70px);
+      opacity:.35; z-index:0; pointer-events:none;
+      mix-blend-mode: screen; animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob.one{ left:-160px; top:-140px; background: color-mix(in srgb, var(--c1) 55%, transparent); }
+    .blob.two{ right:-170px; top:-170px; background: color-mix(in srgb, var(--c2) 55%, transparent); animation-delay:-4s; }
+    .blob.three{ left:25%; bottom:-240px; background: color-mix(in srgb, var(--c3) 45%, transparent); animation-delay:-7s; }
+    @keyframes blobFloat{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(40px,26px) scale(1.06);} }
+
+    /* Navbar */
+    .navbar{
+      position: sticky; top:0; z-index:2000;
+      background: rgba(0,0,0,.35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{ background: rgba(0,0,0,.55); box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+    .brand-badge{
+      width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 22%, transparent), color-mix(in srgb, var(--c2) 22%, transparent));
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease;
+      font-weight: 600;
+    }
+    .nav-link:hover{ background: rgba(255,255,255,.07); transform: translateY(-1px); }
+
+    /* Glass + Cards */
+    .glass{
+      position: relative; z-index:1;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border:1px solid var(--border);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .glass::before{
+      content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 20% 20%, color-mix(in srgb, var(--c1) 18%, transparent), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, color-mix(in srgb, var(--c2) 18%, transparent), transparent 55%);
+      opacity:.55; pointer-events:none; transform: translateY(-10px);
+    }
+    .cardx{
+      position: relative; z-index:1;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      height:100%;
+    }
+    .cardx:hover{ transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(255,255,255,.20); }
+
+    .icon-b{
+      width: 48px; height: 48px; border-radius: 16px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      flex: 0 0 auto;
+    }
+
+    /* Buttons */
+    .btn-brand{
+      border:0; font-weight: 900; color:#061018;
+      border-radius: 14px; padding: .78rem 1.05rem;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      box-shadow: 0 16px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 700;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+
+    /* Form */
+    .form-control, .form-select{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      padding: .78rem 1rem;
+    }
+    .form-control::placeholder{ color: rgba(255,255,255,.55); }
+    .form-control:focus, .form-select:focus{
+      box-shadow: var(--ring);
+      border-color: color-mix(in srgb, var(--c1) 45%, transparent);
+      background: rgba(255,255,255,.07);
+      color: rgba(255,255,255,.95);
+    }
+
+    /* ✅ FIX: dropdown options visible (black text) */
+    select.form-select option{
+      color: #000 !important;
+      background: #fff !important;
+    }
+
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text; background-clip:text; color: transparent;
+    }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    footer{
+      position: relative; z-index:1;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.30);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255,255,255,.75);
+    }
+
+    /* Toast */
+    .toast{
+      background: rgba(10,10,20,.72) !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(255,255,255,.92);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container" style="max-width:1150px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="#">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">Contact Us</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+           <li class="nav-item"><a class="nav-link" href="{% url 'index' %}"><i class="bi bi-grid me-2"></i>Home</a></li>
+          
+          <li class="nav-item"><a class="nav-link" href="{% url 'services' %}"><i class="bi bi-grid me-2"></i>Services</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about' %}"><i class="bi bi-info-circle me-2"></i>About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}"><i class="bi bi-envelope me-2"></i>Contact</a></li>
+        </ul>
+
+        <div class="ms-lg-3 d-flex flex-wrap gap-2 mt-3 mt-lg-0">
+          <button class="btn btn-soft btn-sm" id="themeBtn" type="button" title="Toggle theme">
+            <i class="bi bi-palette2 me-1"></i><span id="themeName">Aurora</span>
+          </button>
+          {% comment %} <a class="btn btn-brand btn-sm" href="{% url 'deepfake' %}">
+            <i class="bi bi-lightning-charge-fill me-2"></i>Start Detection
+          </a> {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="py-5">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 p-lg-5 reveal">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <h1 class="fw-bold mb-2">Contact <span class="grad-text">DeepShield AI</span></h1>
+            <p class="muted mb-3">
+              Have a question, want to collaborate, or need help integrating the model into your project?
+              Send us a message and we’ll get back to you.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-clock me-1"></i> Quick response
+              </span>
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-shield-lock me-1"></i> Privacy-friendly
+              </span>
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-chat-dots me-1"></i> Support + guidance
+              </span>
+            </div>
+
+            {% if messages %}
+              <div class="mt-3">
+                {% for m in messages %}
+                  <div class="alert {% if m.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} mb-2">
+                    {{ m }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="col-lg-5">
+            <div class="cardx p-4">
+              <div class="d-flex align-items-start gap-3">
+                <div class="icon-b"><i class="bi bi-geo-alt"></i></div>
+                <div>
+                  <div class="fw-bold">Location</div>
+                  <div class="muted">India (Demo project)</div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-start gap-3">
+                <div class="icon-b"><i class="bi bi-envelope"></i></div>
+                <div>
+                  <div class="fw-bold">Email</div>
+                  <div class="muted">support@deepshield.ai (replace)</div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-start gap-3">
+                <div class="icon-b"><i class="bi bi-telephone"></i></div>
+                <div>
+                  <div class="fw-bold">Phone</div>
+                  <div class="muted">+91-XXXXXXXXXX (replace)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT FORM -->
+  <section class="pb-5">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="row g-4">
+        <div class="col-lg-7 reveal">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="icon-b"><i class="bi bi-send"></i></div>
+              <div>
+                <div class="fw-bold">Send us a message</div>
+                <div class="muted2 small">This form is connected to Django backend (SQLite + optional email).</div>
+              </div>
+            </div>
+
+            <!-- ✅ BACKEND CONNECTED FORM -->
+            <form method="post" id="contactForm">
+              {% csrf_token %}
+
+              <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                  <label class="form-label text-white-50 small">Full name</label>
+                  <input name="name" class="form-control" placeholder="Enter your name"
+                         value="{{ form.name.value|default_if_none:'' }}" required>
+                  {% for e in form.name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label text-white-50 small">Email</label>
+                  <input name="email" type="email" class="form-control" placeholder="you@email.com"
+                         value="{{ form.email.value|default_if_none:'' }}" required>
+                  {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label text-white-50 small">Topic</label>
+                  <select name="topic" class="form-select" required>
+                    <option value="" disabled {% if not form.topic.value %}selected{% endif %}>Select a topic</option>
+                    <option value="image" {% if form.topic.value == "image" %}selected{% endif %}>Image deepfake detection</option>
+                    <option value="video" {% if form.topic.value == "video" %}selected{% endif %}>Video deepfake detection</option>
+                    <option value="api"   {% if form.topic.value == "api" %}selected{% endif %}>Integration / API</option>
+                    <option value="bug"   {% if form.topic.value == "bug" %}selected{% endif %}>Bug / issue</option>
+                    <option value="other" {% if form.topic.value == "other" %}selected{% endif %}>Other</option>
+                  </select>
+                  {% for e in form.topic.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label text-white-50 small">Priority</label>
+                  <select name="priority" class="form-select" required>
+                    <option value="" disabled {% if not form.priority.value %}selected{% endif %}>Select</option>
+                    <option value="normal" {% if form.priority.value == "normal" %}selected{% endif %}>Normal</option>
+                    <option value="high"   {% if form.priority.value == "high" %}selected{% endif %}>High</option>
+                    <option value="urgent" {% if form.priority.value == "urgent" %}selected{% endif %}>Urgent</option>
+                  </select>
+                  {% for e in form.priority.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label text-white-50 small">Message</label>
+                  <textarea name="message" class="form-control" rows="5" placeholder="Write your message…" required>{{ form.message.value|default_if_none:'' }}</textarea>
+                  {% for e in form.message.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+                  <button class="btn btn-brand" type="submit">
+                    <i class="bi bi-send-fill me-2"></i>Send Message
+                  </button>
+                  <a class="btn btn-soft" href="{% url 'deepfake' %}">
+                    <i class="bi bi-lightning-charge me-2"></i>Start Detection
+                  </a>
+                </div>
+              </div>
+            </form>
+
+            <!-- toast data (only for success) -->
+            {% if messages %}
+              {% for m in messages %}
+                {% if m.tags == 'success' %}
+                  <div id="toastData" data-msg="{{ m|escapejs }}"></div>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+
+          </div>
+        </div>
+
+        <div class="col-lg-5 reveal">
+          <div class="cardx p-4 h-100">
+            <div class="fw-bold mb-2"><i class="bi bi-question-circle me-2"></i>Quick Help</div>
+            <ul class="muted mb-0" style="line-height:1.9;">
+              <li>For best results, upload original media (avoid WhatsApp compression).</li>
+              <li>Video fast mode checks only first few seconds for speed.</li>
+              <li>If result is FAKE, re-capture from original camera and do manual review.</li>
+              <li>Backend saves messages in SQLite + can email admin (SMTP).</li>
+            </ul>
+
+            <hr class="border border-white border-opacity-10 my-4">
+
+            <div class="fw-bold mb-2"><i class="bi bi-link-45deg me-2"></i>Social / Links</div>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-github me-1"></i> GitHub (add)
+              </span>
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-linkedin me-1"></i> LinkedIn (add)
+              </span>
+              <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10 px-3 py-2">
+                <i class="bi bi-globe me-1"></i> Website (add)
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-4">
+    <div class="container" style="max-width:1150px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+          <div class="lh-1">
+            <div class="fw-bold">DeepShield AI</div>
+            <small class="text-white-50">Contact • Theme toggle • Responsive UI</small>
+          </div>
+        </div>
+        <div class="text-white-50 small">© <span id="year"></span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="toast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg">✅ Message sent successfully!</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // reveal
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+    // theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    const themeName = document.getElementById("themeName");
+    function applyTheme(t){
+      document.documentElement.setAttribute("data-theme", t);
+      themeName.textContent = (t === "sunset") ? "Sunset" : "Aurora";
+      localStorage.setItem("ds_theme", t);
+    }
+    applyTheme(localStorage.getItem("ds_theme") || "aurora");
+    themeBtn.addEventListener("click", ()=>{
+      const cur = document.documentElement.getAttribute("data-theme") || "aurora";
+      applyTheme(cur === "sunset" ? "aurora" : "sunset");
+    });
+
+    // toast on success (from Django messages)
+    const toastEl = document.getElementById("toast");
+    const toastObj = new bootstrap.Toast(toastEl, { delay: 2500 });
+    const toastData = document.getElementById("toastData");
+    if(toastData){
+      document.getElementById("toastMsg").textContent = toastData.dataset.msg || "✅ Message sent!";
+      toastObj.show();
+    }
+  </script>
+</body>
+</html>

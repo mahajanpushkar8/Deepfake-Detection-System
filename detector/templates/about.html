@@ -1,0 +1,937 @@
+<!-- templates/about.html (DeepShield AI • About Us • MAIN PAGE THEME + MORE PROJECT INFO) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepShield AI • About Us</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* ===== SAME THEME AS MAIN PAGE (MIDNIGHT SUNSET) ===== */
+      --bg0:#07040F;
+      --bg1:#0A0B1D;
+      --bg0rgb: 7,4,15;
+
+      --glass: rgba(255,255,255,.075);
+      --glass2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+      --border2: rgba(255,255,255,.18);
+
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+
+      --c1:#FBBF24;   /* amber */
+      --c2:#FB7185;   /* rose */
+      --c3:#A78BFA;   /* violet */
+      --c4:#22C55E;   /* green */
+      --warn:#F59E0B;
+      --bad:#FB7185;
+
+      --c1rgb: 251,191,36;
+      --c2rgb: 251,113,133;
+      --c3rgb: 167,139,250;
+
+      --shadow: 0 22px 85px rgba(0,0,0,.55);
+      --shadow2: 0 12px 40px rgba(0,0,0,.35);
+
+      --r1: 24px;
+      --r2: 18px;
+
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+      --ring2: 0 0 0 .25rem rgba(var(--c1rgb), .18);
+    }
+
+    *{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    html{ scroll-behavior:smooth; }
+    body{
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(900px 650px at 10% 10%, rgba(var(--c1rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(var(--c2rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, rgba(var(--c3rgb), .16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* Subtle noise overlay */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.07;
+      mix-blend-mode: overlay;
+    }
+
+    /* Animated blobs */
+    .blob{
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: .32;
+      z-index: 0;
+      pointer-events:none;
+      mix-blend-mode: screen;
+      animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob.one{ left:-160px; top:-140px; background: rgba(var(--c1rgb), .55); }
+    .blob.two{ right:-170px; top:-170px; background: rgba(var(--c2rgb), .55); animation-delay: -4s; }
+    .blob.three{ left:25%; bottom:-240px; background: rgba(var(--c3rgb), .45); animation-delay: -7s; }
+    @keyframes blobFloat{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(40px, 26px) scale(1.06); }
+    }
+
+    /* Navbar */
+    .navbar{
+      position: sticky; top:0; z-index: 2000;
+      background: rgba(var(--bg0rgb), .35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{
+      background: rgba(var(--bg0rgb), .70);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+
+    .brand-badge{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .18),
+        rgba(var(--c2rgb), .18),
+        rgba(var(--c3rgb), .16)
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      font-weight: 800;
+    }
+    .nav-link:hover{
+      background: rgba(255,255,255,.07);
+      transform: translateY(-1px);
+    }
+    .nav-link.active{
+      background: rgba(var(--c1rgb), .10);
+      border: 1px solid rgba(var(--c1rgb), .18);
+    }
+
+    /* Buttons */
+    .btn-brand{
+      border:0;
+      font-weight: 900;
+      color:#120A12;
+      border-radius: 14px;
+      padding: .72rem 1.05rem;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 16px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-brand:focus{ box-shadow: var(--shadow2), var(--ring); }
+
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+    .btn-soft:focus{ box-shadow: var(--ring2); }
+
+    /* Glass */
+    .glass{
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border:1px solid var(--border);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .glass::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 20% 20%, rgba(var(--c1rgb), .16), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, rgba(var(--c2rgb), .14), transparent 55%),
+        radial-gradient(closest-side at 60% 85%, rgba(var(--c3rgb), .12), transparent 55%);
+      opacity:.65;
+      pointer-events:none;
+      transform: translateY(-10px);
+    }
+
+    .cardx{
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      position: relative;
+      z-index:1;
+      height: 100%;
+    }
+    .cardx:hover{ transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(255,255,255,.20); }
+
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+
+    .icon-b{
+      width: 48px; height: 48px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      flex: 0 0 auto;
+    }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.40rem .82rem;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.88);
+      user-select:none;
+      text-decoration:none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .chip:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+
+    .badge-glass{
+      background: rgba(255,255,255,.06) !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      color: rgba(255,255,255,.90) !important;
+    }
+
+    /* Timeline */
+    .step{
+      display:flex;
+      gap:.9rem;
+      align-items:flex-start;
+    }
+    .dot{
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 0 0 6px rgba(255,255,255,.03);
+      margin-top: .35rem;
+      flex: 0 0 auto;
+    }
+
+    /* Accordion */
+    .accordion-item{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 18px !important;
+      overflow:hidden;
+    }
+    .accordion-button{
+      background: transparent !important;
+      color: rgba(255,255,255,.92) !important;
+      font-weight: 800;
+      box-shadow:none !important;
+    }
+    .accordion-button::after{ filter: invert(1) opacity(.85); }
+    .accordion-body{ color: rgba(255,255,255,.78); }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    footer{
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(var(--bg0rgb), .35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255,255,255,.75);
+    }
+
+    /* Mobile dropdown */
+    @media (max-width: 992px){
+      .navbar .navbar-collapse{
+        background: rgba(var(--bg0rgb), .72);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        padding: .75rem;
+        margin-top: .75rem;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .blob{ animation: none !important; }
+      .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+      html{ scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target="#topNav" data-bs-smooth-scroll="true" tabindex="0">
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <!-- NAVBAR -->
+  <nav id="topNav" class="navbar navbar-expand-lg py-3">
+    <div class="container" style="max-width:1150px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'deepfake' %}">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">About Us</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+         
+          <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-info-circle me-2"></i>About</a></li>
+        </ul>
+
+        <div class="ms-lg-3 d-flex flex-wrap gap-2 mt-3 mt-lg-0">
+          <a class="btn btn-soft btn-sm" href="#overview"><i class="bi bi-compass me-2"></i>Overview</a>
+          <a class="btn btn-soft btn-sm" href="#features"><i class="bi bi-stars me-2"></i>Features</a>
+          <a class="btn btn-soft btn-sm" href="/"><i class="bi bi-compass me-2"></i>Home</a>
+          {% comment %} <a class="btn btn-soft btn-sm" href="#features"><i class="bi bi-stars me-2"></i>Features</a> {% endcomment %}
+          {% comment %} <a class="btn btn-brand btn-sm" href="{% url 'deepfake' %}">
+            <i class="bi bi-lightning-charge-fill me-2"></i>Start Detection
+          </a> {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="py-5" id="overview">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 p-lg-5 reveal">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="chip"><i class="bi bi-shield-lock"></i> Privacy-first UX</span>
+              <span class="chip"><i class="bi bi-activity"></i> Confidence score</span>
+              <span class="chip"><i class="bi bi-eye"></i> Explainable hints</span>
+              <span class="chip"><i class="bi bi-lightning-charge"></i> Fast screening</span>
+            </div>
+
+            <h1 class="fw-black mb-2" style="font-weight: 900;">
+              About <span class="grad-text">DeepShield AI</span>
+            </h1>
+
+            <p class="muted mb-3">
+              DeepShield AI is a <b>Deepfake Detection System</b> designed to help users verify whether an
+              <b>image or video is real or manipulated</b>. The goal is to reduce the risk of misinformation,
+              identity fraud, and harmful content by providing a quick and clear authenticity check.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge badge-glass rounded-pill px-3 py-2">
+                <i class="bi bi-image me-1"></i> Image detection
+              </span>
+              <span class="badge badge-glass rounded-pill px-3 py-2">
+                <i class="bi bi-camera-video me-1"></i> Video detection
+              </span>
+              <span class="badge badge-glass rounded-pill px-3 py-2">
+                <i class="bi bi-bar-chart-line me-1"></i> Confidence reporting
+              </span>
+              <span class="badge badge-glass rounded-pill px-3 py-2">
+                <i class="bi bi-person-check me-1"></i> Safer decisions
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <a class="btn btn-brand" href="{% url 'deepfake' %}">
+                <i class="bi bi-image me-2"></i>Check Image
+              </a>
+              <a class="btn btn-soft" href="{% url 'deepfake_video' %}">
+                <i class="bi bi-camera-video me-2"></i>Check Video
+              </a>
+              <a class="btn btn-soft" href="#how"><i class="bi bi-diagram-3 me-2"></i>How it works</a>
+            </div>
+
+            <div class="muted2 small mt-3">
+              Note: Deepfake techniques evolve continuously — the system helps <b>screen</b> content and should be used with human review for high-stakes cases.
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="cardx p-4">
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-stars"></i></div>
+                <div>
+                  <div class="fw-bold">Our Mission</div>
+                  <div class="muted">
+                    Make authenticity checks simple, fast, and accessible — so users can verify before they share.
+                  </div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-bullseye"></i></div>
+                <div>
+                  <div class="fw-bold">Our Vision</div>
+                  <div class="muted">
+                    A safer digital world where people can trust what they see and publish online.
+                  </div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-shield-check"></i></div>
+                <div>
+                  <div class="fw-bold">What you get</div>
+                  <div class="muted">REAL/FAKE output + confidence + indicators + guidance.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-3 reveal">
+        <a class="chip" href="#features"><i class="bi bi-stars"></i> Features</a>
+        <a class="chip" href="#usecases"><i class="bi bi-briefcase"></i> Use cases</a>
+        <a class="chip" href="#tech"><i class="bi bi-cpu"></i> Technology</a>
+        <a class="chip" href="#privacy"><i class="bi bi-lock"></i> Privacy</a>
+        <a class="chip" href="#faq"><i class="bi bi-question-circle"></i> FAQ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES / HIGHLIGHTS -->
+  <section class="pb-5" id="features">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="row g-4">
+        <div class="col-lg-4 reveal">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-image"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">Image Authenticity Check</h5>
+                <p class="muted mb-0">
+                  Screens images for manipulation patterns and returns a clear label with confidence to support quick verification.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 reveal">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-camera-video"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">Video Screening (Fast)</h5>
+                <p class="muted mb-0">
+                  Works on videos using frame sampling for speed, and checks consistency across frames for suspicious patterns.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 reveal">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-eye"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">Explainable Indicators</h5>
+                <p class="muted mb-0">
+                  Shows helpful hints (e.g., artifacts, drift, inconsistency) so users understand why content looks suspicious.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- More detailed feature list -->
+      <div class="glass p-4 mt-4 reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-stars"></i></div>
+          <div>
+            <h4 class="fw-bold mb-1">Core project features</h4>
+            <p class="muted mb-0">Designed for practical usage in colleges, demos, and real-world verification workflows.</p>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-check2-circle me-2" style="color: var(--c4);"></i>REAL/FAKE result</div>
+              <div class="muted small">Clear classification output with a confidence score.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-speedometer2 me-2"></i>Fast processing</div>
+              <div class="muted small">Optimized UI + quick pipeline flow for faster user decisions.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-shield-lock me-2"></i>Privacy-aware flow</div>
+              <div class="muted small">Design supports safe handling of user uploads.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-file-earmark-text me-2"></i>Simple reporting</div>
+              <div class="muted small">Presentable outputs suitable for project reports and demos.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-layers me-2"></i>Multi-signal checks</div>
+              <div class="muted small">Combines different checks for stronger screening.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-phone me-2"></i>Responsive UI</div>
+              <div class="muted small">Works well on mobile and desktop with modern animations.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY IT MATTERS + USE CASES -->
+  <section class="pb-5" id="usecases">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="row g-4">
+        <div class="col-lg-6 reveal">
+          <div class="cardx p-4 h-100">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-exclamation-diamond"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">Why deepfake detection matters</h5>
+                <p class="muted mb-0">
+                  Deepfakes can be used for identity fraud, misinformation, reputational harm, and bypassing verification systems.
+                  DeepShield AI provides a quick screening layer to reduce risk and increase awareness.
+                </p>
+                <div class="muted2 small mt-3">
+                  High-risk domains (finance, public safety, healthcare) should use multi-step verification.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 reveal">
+          <div class="cardx p-4 h-100">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-briefcase"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">Use cases</h5>
+                <ul class="muted mb-0" style="line-height:1.9;">
+                  <li>Social media verification before sharing</li>
+                  <li>College / academic project demos & reports</li>
+                  <li>HR / identity verification support checks</li>
+                  <li>Newsrooms & content moderation pre-screening</li>
+                  <li>Security workflows: flag suspicious content early</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIMITATIONS & ETHICS -->
+      <div class="glass p-4 mt-4 reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-shield-exclamation"></i></div>
+          <div>
+            <h5 class="fw-bold mb-1">Limitations & responsible use</h5>
+            <p class="muted mb-0">
+              Confidence score is an indicator — not absolute proof. For sensitive decisions, combine this tool with human review,
+              source verification, and additional checks (metadata, liveness, context).
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-info-circle me-2"></i>Evolving attacks</div>
+              <div class="muted small">New deepfake methods can reduce detection accuracy over time.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-image-alt me-2"></i>Quality dependency</div>
+              <div class="muted small">Very low-resolution or heavily compressed media is harder to judge.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-person-check me-2"></i>Human-in-the-loop</div>
+              <div class="muted small">Use as screening + escalation, not as final authority.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="pb-5" id="how">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="cardx p-4 reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-diagram-3"></i></div>
+          <div>
+            <h4 class="fw-bold mb-1">How it works</h4>
+            <p class="muted mb-0">
+              Upload media → preprocessing → model inference → confidence score → indicators → recommended next steps.
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-6 col-md-3">
+            <div class="glass p-3 h-100">
+              <div class="fw-bold">1) Upload</div>
+              <div class="muted">Image or video</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="glass p-3 h-100">
+              <div class="fw-bold">2) Preprocess</div>
+              <div class="muted">Resize / normalize / sample frames</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="glass p-3 h-100">
+              <div class="fw-bold">3) Predict</div>
+              <div class="muted">AI classification + scoring</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="glass p-3 h-100">
+              <div class="fw-bold">4) Explain</div>
+              <div class="muted">Indicators + action guidance</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="muted2 small mt-3">
+          Tip: For video, sampling frames helps speed. For best results, use clear face-visible media.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNOLOGY & ARCHITECTURE -->
+  <section class="pb-5" id="tech">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-cpu"></i></div>
+          <div>
+            <h4 class="fw-bold mb-1">Technology & architecture</h4>
+            <p class="muted mb-0">
+              Built as a web application where the UI connects to your deepfake model endpoint for prediction.
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+          <div class="col-lg-6">
+            <div class="cardx p-4">
+              <div class="fw-bold mb-2"><i class="bi bi-layers me-2"></i>Pipeline (high-level)</div>
+
+              <div class="step mb-3">
+                <span class="dot"></span>
+                <div>
+                  <div class="fw-bold">Media ingestion</div>
+                  <div class="muted small">Upload file → validate type/size → prepare for processing.</div>
+                </div>
+              </div>
+
+              <div class="step mb-3">
+                <span class="dot"></span>
+                <div>
+                  <div class="fw-bold">Preprocessing</div>
+                  <div class="muted small">Resize/normalize; for video: frame sampling + optional face region crop.</div>
+                </div>
+              </div>
+
+              <div class="step mb-3">
+                <span class="dot"></span>
+                <div>
+                  <div class="fw-bold">Model inference</div>
+                  <div class="muted small">Run trained DL model to predict REAL/FAKE and confidence score.</div>
+                </div>
+              </div>
+
+              <div class="step">
+                <span class="dot"></span>
+                <div>
+                  <div class="fw-bold">Explain + report</div>
+                  <div class="muted small">Show confidence + indicators + suggested next steps.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="cardx p-4">
+              <div class="fw-bold mb-2"><i class="bi bi-tools me-2"></i>Suggested tech stack (typical)</div>
+              <div class="row g-2">
+                <div class="col-12">
+                  <div class="muted">
+                    You can plug in your trained model (CNN / ViT / Xception-like) and keep the UI the same.
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="cardx p-3">
+                    <div class="fw-bold">Backend</div>
+                    <div class="muted small">Django / Python APIs</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="cardx p-3">
+                    <div class="fw-bold">Inference</div>
+                    <div class="muted small">TensorFlow / PyTorch</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="cardx p-3">
+                    <div class="fw-bold">Media</div>
+                    <div class="muted small">OpenCV / FFmpeg</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="cardx p-3">
+                    <div class="fw-bold">UI</div>
+                    <div class="muted small">Bootstrap + responsive layout</div>
+                  </div>
+                </div>
+
+                <div class="col-12 mt-1">
+                  <div class="muted2 small">
+                    (You can update this section with your exact model name, dataset, and metrics.)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="pb-5" id="privacy">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="cardx p-4 reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-lock"></i></div>
+          <div>
+            <h4 class="fw-bold mb-1">Privacy & security (design)</h4>
+            <p class="muted mb-0">
+              DeepShield AI is designed to support safe media handling and reduce unnecessary exposure of user data.
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-trash3 me-2"></i>Temporary handling</div>
+              <div class="muted small">Uploads can be processed and then removed (as per your server settings).</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-shield-lock me-2"></i>Access control</div>
+              <div class="muted small">Restrict endpoints and limit who can access the detection UI.</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-file-earmark-lock me-2"></i>Safe logs</div>
+              <div class="muted small">Avoid storing sensitive media in logs; store only minimal metadata.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="pb-5" id="faq">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 reveal">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="icon-b"><i class="bi bi-question-circle"></i></div>
+          <div>
+            <h4 class="fw-bold mb-1">FAQ</h4>
+            <p class="muted mb-0">Quick answers about the project and how to use it.</p>
+          </div>
+        </div>
+
+        <div class="accordion accordion-flush mt-3" id="faqAcc">
+          <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                What does the confidence score mean?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                It shows how strongly the model leans toward REAL or FAKE. Higher confidence means stronger signal, but it’s still not a 100% guarantee.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                Why can videos take longer than images?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Videos contain many frames. The system usually samples frames for speed and checks consistency across them, which takes more compute than a single image.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                Can it detect every deepfake?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                No tool can detect every deepfake reliably in all conditions. Use this as a screening layer and combine it with other verification methods for important decisions.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                How do I connect this UI to my Django model endpoint?
+              </button>
+            </h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Create an API endpoint that accepts file upload and returns JSON like:
+                <code>{"label":"REAL","confidence":92,"indicators":["..."]}</code>.
+                Then call it from your frontend page using <code>fetch()</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="pb-5" id="cta">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 reveal">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="fw-bold mb-1">Ready to verify media authenticity?</h5>
+            <div class="muted">Start with an image or video and get a clear REAL/FAKE result with confidence.</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-brand" href="{% url 'deepfake' %}"><i class="bi bi-image me-2"></i>Check Image</a>
+            <a class="btn btn-soft" href="{% url 'deepfake_video' %}"><i class="bi bi-camera-video me-2"></i>Check Video</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-4">
+    <div class="container" style="max-width:1150px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+          <div class="lh-1">
+            <div class="fw-bold">DeepShield AI</div>
+            <small class="text-white-50">About Us • Project details • Responsive UI</small>
+          </div>
+        </div>
+        <div class="text-white-50 small">© <span id="year"></span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // reveal animation
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+  </script>
+</body>
+</html>

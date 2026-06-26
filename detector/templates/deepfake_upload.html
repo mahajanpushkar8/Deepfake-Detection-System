@@ -1,0 +1,509 @@
+<!-- templates/deepfake_upload.html (UPDATED • MATCH MAIN THEME • RESPONSIVE • CLEAN • NO BLOBS • NAVBAR ADDED) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepShield AI • Image Upload</title>
+
+  <!-- Bootstrap + Icons + Font -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* ===== MATCH MAIN PAGE THEME (MIDNIGHT SUNSET) ===== */
+      --bg0:#07040F;
+      --bg1:#0A0B1D;
+      --bg0rgb: 7,4,15;
+
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+
+      --c1:#FBBF24;   /* amber */
+      --c2:#FB7185;   /* rose */
+      --c3:#A78BFA;   /* violet */
+      --ok:#22C55E;
+      --warn:#FBBF24;
+
+      --c1rgb: 251,191,36;
+      --c2rgb: 251,113,133;
+      --c3rgb: 167,139,250;
+
+      --panel: rgba(255,255,255,.075);
+      --panel2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+
+      --shadow: 0 22px 85px rgba(0,0,0,.55);
+      --shadow2: 0 12px 40px rgba(0,0,0,.35);
+
+      --r1: 28px;
+      --r2: 18px;
+
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+      --ring2: 0 0 0 .25rem rgba(var(--c1rgb), .18);
+    }
+
+    *{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    html{ scroll-behavior:smooth; }
+
+    body{
+      margin:0;
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(900px 650px at 10% 10%, rgba(var(--c1rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(var(--c2rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, rgba(var(--c3rgb), .16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* subtle noise overlay */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.06;
+      mix-blend-mode: overlay;
+    }
+
+    /* subtle grid */
+    .grid{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:0;
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 54px 54px;
+      opacity: .14;
+      mask-image: radial-gradient(circle at 40% 20%, black 0%, transparent 70%);
+    }
+
+    .container-xl{ max-width: 1050px; position:relative; z-index:5; }
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      position: sticky;
+      top:0;
+      z-index: 2000;
+      background: rgba(var(--bg0rgb), .35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{
+      background: rgba(var(--bg0rgb), .70);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+
+    .brand-badge{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .18),
+        rgba(var(--c2rgb), .18),
+        rgba(var(--c3rgb), .16)
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      font-weight: 800;
+    }
+    .nav-link:hover{ background: rgba(255,255,255,.07); transform: translateY(-1px); }
+
+    @media (max-width: 992px){
+      .navbar .navbar-collapse{
+        background: rgba(var(--bg0rgb), .72);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        padding: .75rem;
+        margin-top: .75rem;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass{
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border:1px solid var(--border);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .glass::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 20% 20%, rgba(var(--c1rgb), .16), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, rgba(var(--c2rgb), .14), transparent 55%),
+        radial-gradient(closest-side at 60% 90%, rgba(var(--c3rgb), .12), transparent 55%);
+      opacity:.55;
+      pointer-events:none;
+      transform: translateY(-10px);
+    }
+
+    .border-glow{ position:relative; }
+    .border-glow:after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius: var(--r1);
+      padding: 1px;
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .45),
+        rgba(var(--c2rgb), .35),
+        rgba(var(--c3rgb), .30),
+        transparent 70%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      opacity: .35;
+      pointer-events:none;
+    }
+
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:.55rem;
+      padding:.42rem .82rem;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.88);
+      font-weight: 900;
+      font-size: .92rem;
+      user-select:none;
+    }
+
+    /* Upload drop */
+    .drop{
+      border:1px dashed rgba(255,255,255,.28);
+      border-radius: var(--r1);
+      padding: 18px;
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      position: relative;
+      overflow:hidden;
+    }
+    .drop:hover{
+      transform: translateY(-3px);
+      border-color: rgba(var(--c1rgb), .55);
+      background: rgba(255,255,255,.06);
+    }
+    input[type="file"]{ display:none; }
+
+    .icon-b{
+      width: 54px; height: 54px;
+      border-radius: 18px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      flex: 0 0 auto;
+    }
+
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      padding: .75rem 1rem;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+
+    .btn-brand{
+      border:0;
+      border-radius: 14px;
+      padding: .75rem 1rem;
+      font-weight: 900;
+      color:#120A12;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 14px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-brand:focus{ box-shadow: var(--shadow2), var(--ring2); }
+
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    /* Processing overlay */
+    .overlay{
+      position: fixed; inset:0;
+      display:none;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 6000;
+      place-items: center;
+      padding: 20px;
+    }
+    .overlay .box{
+      max-width: 540px; width:100%;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      padding: 18px;
+      text-align:center;
+      box-shadow: 0 20px 80px rgba(0,0,0,.55);
+    }
+    .spin{
+      width:54px;height:54px;border-radius:50%;
+      border: 4px solid rgba(255,255,255,.20);
+      border-top-color: rgba(var(--c1rgb), .95);
+      animation: rot 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes rot{ to{ transform: rotate(360deg);} }
+
+    /* NEW: fake progress bar UI */
+    .progress{
+      height: 10px;
+      background: rgba(255,255,255,.10);
+      border-radius: 999px;
+      overflow:hidden;
+    }
+    .progress-bar{
+      background: linear-gradient(90deg, rgba(var(--c1rgb),.95), rgba(var(--c2rgb),.95), rgba(var(--c3rgb),.95));
+    }
+
+    @media (max-width: 576px){
+      .btn-brand, .btn-soft{ width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="/">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">Image Deepfake Detection</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-2"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/deepfake/"><i class="bi bi-image me-2"></i>Detect Image</a></li>
+          <li class="nav-item"><a class="nav-link" href="/deepfake_video/"><i class="bi bi-camera-video me-2"></i>Detect Video</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about/"><i class="bi bi-info-circle me-2"></i>About</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex gap-2 flex-wrap">
+            <a class="btn btn-soft btn-sm" href="/deepfake_video/"><i class="bi bi-camera-video me-2"></i>Try Video</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container container-xl py-5">
+    <div class="glass border-glow p-4 p-lg-5 reveal">
+      <div class="position-relative" style="z-index:1;">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h2 class="fw-bold mb-1">Deepfake <span class="grad-text">Image</span> Detection</h2>
+            <p class="muted mb-0">
+              Upload an image to check <b>REAL vs FAKE</b>. You’ll get confidence score + recommended next steps.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <span class="chip"><i class="bi bi-shield-lock"></i> Privacy-first</span>
+            <span class="chip"><i class="bi bi-lightning-charge"></i> Fast check</span>
+            <span class="chip"><i class="bi bi-activity"></i> Confidence</span>
+          </div>
+        </div>
+
+        {% if messages %}
+          <div class="mt-3">
+            {% for m in messages %}
+              <div class="alert {% if m.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} mb-2">
+                {{ m }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <hr class="border border-white border-opacity-10 my-4">
+
+        <form id="upForm" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <label class="drop w-100" for="fileInput">
+            <div class="d-flex gap-3 align-items-start">
+              <div class="icon-b"><i class="bi bi-image fs-3"></i></div>
+
+              <div class="flex-grow-1">
+                <div class="fw-bold">Choose image file</div>
+                <div class="muted small">Supported: JPG / PNG / WEBP • Recommended: under 15MB</div>
+                <div class="muted2 small mt-2" id="fileName">No file selected</div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10">
+                    <i class="bi bi-eye me-1"></i> Real/Fake label
+                  </span>
+                  <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10">
+                    <i class="bi bi-graph-up me-1"></i> Confidence score
+                  </span>
+                  <span class="badge rounded-pill text-bg-dark border border-light border-opacity-10">
+                    <i class="bi bi-list-check me-1"></i> Next steps
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <input id="fileInput" name="upload" type="file" accept="image/*" required>
+          </label>
+
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <button class="btn btn-brand" type="submit" id="submitBtn" disabled>
+              <i class="bi bi-lightning-charge-fill me-2"></i>Detect Now
+            </button>
+
+            <button class="btn btn-soft" type="button" onclick="resetFile()">
+              <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+            </button>
+          </div>
+
+          <div class="muted small mt-3">
+            Best results: upload original image (avoid heavy compression) and ensure face/lighting is clear.
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing overlay -->
+  <div class="overlay" id="overlay">
+    <div class="box">
+      <div class="spin"></div>
+      <div class="fw-bold">Processing image…</div>
+      <div class="muted small mt-1">Analyzing authenticity & generating confidence score.</div>
+
+      <div class="mt-3">
+        <div class="d-flex justify-content-between text-white-50 small mb-2">
+          <span id="progLabel">Preparing…</span>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="progress">
+          <div id="progBar" class="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="muted2 small mt-3">You’ll see the result page automatically.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // reveal
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+    // upload UX
+    const inp = document.getElementById("fileInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const fileName = document.getElementById("fileName");
+    const overlay = document.getElementById("overlay");
+    const form = document.getElementById("upForm");
+
+    // overlay progress (UI only)
+    const progBar = document.getElementById("progBar");
+    const progPct = document.getElementById("progPct");
+    const progLabel = document.getElementById("progLabel");
+    let progTimer = null;
+
+    inp.addEventListener("change", ()=>{
+      const f = inp.files && inp.files[0];
+      if(!f){
+        fileName.textContent = "No file selected";
+        submitBtn.disabled = true;
+        return;
+      }
+      fileName.textContent = "Selected: " + f.name;
+      submitBtn.disabled = false;
+    });
+
+    function startFakeProgress(){
+      let p = 0;
+      const labels = ["Preparing…","Uploading…","Preprocessing…","Running CNN…","Finalizing…"];
+      if(progTimer) clearInterval(progTimer);
+
+      progTimer = setInterval(()=>{
+        p += Math.random()*9 + 3;
+        if(p >= 98) p = 98;
+        const idx = Math.min(labels.length - 1, Math.floor(p / 22));
+        progLabel.textContent = labels[idx];
+        progPct.textContent = Math.floor(p) + "%";
+        progBar.style.width = Math.floor(p) + "%";
+      }, 420);
+    }
+
+    form.addEventListener("submit", ()=>{
+      overlay.style.display = "grid";
+      progLabel.textContent = "Preparing…";
+      progPct.textContent = "0%";
+      progBar.style.width = "0%";
+      startFakeProgress();
+    });
+
+    function resetFile(){
+      inp.value = "";
+      fileName.textContent = "No file selected";
+      submitBtn.disabled = true;
+    }
+  </script>
+</body>
+</html>

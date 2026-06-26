@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}Deepfake Detection{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#0b0f2a;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+/* ===== NAVBAR ===== */
+nav{
+    height:70px; /* FIXED HEIGHT */
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 60px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,0.15);
+    position:relative;
+    z-index:50;
+}
+
+nav .logo{
+    font-size:20px;
+    font-weight:600;
+    background:linear-gradient(90deg,#00eaff,#ff7ad9);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+nav ul{
+    list-style:none;
+    display:flex;
+    gap:28px;
+}
+
+nav ul li a{
+    text-decoration:none;
+    color:#e4f1ff;
+    font-size:14px;
+    font-weight:500;
+}
+
+nav ul li a:hover{
+    color:#00eaff;
+}
+
+/* ===== PAGE CONTENT ===== */
+.main{
+    flex:1;               /* takes remaining height */
+    position:relative;
+}
+
+/* ===== FOOTER ===== */
+footer{
+    text-align:center;
+    padding:18px;
+    font-size:13px;
+    color:#c7dbff;
+    border-top:1px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.04);
+}
+
+footer span{
+    color:#00eaff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="logo">Deepfake AI</div>
+    <ul>
+        <li><a href="/index/">Home</a></li>
+        <li><a href="/about/">About</a></li>
+
+        {% if user.is_authenticated %}
+            <li><a href="/image/">Image Detection</a></li>
+            <li><a href="/video/">Video Detection</a></li>
+            <li><a href="/logout/">Logout</a></li>
+        {% else %}
+            <li><a href="/login/">Login</a></li>
+            <li><a href="/register/">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="main">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 <span>Deepfake Detection System</span> | AI & ML Project
+</footer>
+
+</body>
+</html>

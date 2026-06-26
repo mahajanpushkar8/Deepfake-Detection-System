@@ -1,0 +1,987 @@
+<!-- templates/services.html (UPDATED • MAIN PAGE THEME • MORE INFO • RESPONSIVE • SEARCH + FILTER + MODAL) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepShield AI • Services</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       THEME: SAME AS MAIN PAGE (MIDNIGHT SUNSET)
+       Optional toggle: Aurora
+       ========================= */
+    :root{
+      /* Sunset (default) */
+      --bg0:#07040F;
+      --bg1:#0A0B1D;
+      --bg0rgb: 7,4,15;
+
+      --glass: rgba(255,255,255,.075);
+      --glass2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+
+      --c1:#FBBF24;   /* amber */
+      --c2:#FB7185;   /* rose */
+      --c3:#A78BFA;   /* violet */
+      --c4:#22C55E;   /* green */
+
+      --c1rgb: 251,191,36;
+      --c2rgb: 251,113,133;
+      --c3rgb: 167,139,250;
+
+      --warn:#F59E0B;
+      --bad:#FB7185;
+
+      --shadow: 0 22px 85px rgba(0,0,0,.55);
+      --shadow2: 0 12px 40px rgba(0,0,0,.35);
+
+      --r1: 24px;
+      --r2: 18px;
+
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+      --ring2: 0 0 0 .25rem rgba(var(--c1rgb), .18);
+    }
+
+    /* Aurora (optional toggle) */
+    [data-theme="aurora"]{
+      --bg0:#05060B;
+      --bg1:#070A14;
+      --bg0rgb: 5,6,11;
+
+      --c1:#5EEAD4;   /* teal */
+      --c2:#60A5FA;   /* blue */
+      --c3:#A78BFA;   /* violet */
+      --c4:#22C55E;
+
+      --c1rgb: 94,234,212;
+      --c2rgb: 96,165,250;
+      --c3rgb: 167,139,250;
+
+      --warn:#FBBF24;
+      --bad:#FB7185;
+
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+      --ring2: 0 0 0 .25rem rgba(var(--c1rgb), .18);
+    }
+
+    *{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    html{ scroll-behavior:smooth; }
+
+    body{
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(900px 650px at 10% 10%, rgba(var(--c1rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(var(--c2rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, rgba(var(--c3rgb), .16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* subtle noise overlay (main page vibe) */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.07;
+      mix-blend-mode: overlay;
+    }
+
+    /* subtle grid overlay */
+    .grid{
+      position: fixed; inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      opacity: .16;
+      mask-image: radial-gradient(circle at 40% 25%, black 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    /* Blobs */
+    .blob{
+      position: fixed; width: 520px; height: 520px;
+      border-radius: 50%; filter: blur(72px);
+      opacity: .32; z-index: 0; pointer-events:none;
+      mix-blend-mode: screen; animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob.one{ left:-160px; top:-140px; background: rgba(var(--c1rgb), .55); }
+    .blob.two{ right:-170px; top:-170px; background: rgba(var(--c2rgb), .55); animation-delay: -4s; }
+    .blob.three{ left:25%; bottom:-240px; background: rgba(var(--c3rgb), .45); animation-delay: -7s; }
+    @keyframes blobFloat{
+      0%,100%{ transform: translate(0,0) scale(1);}
+      50%{ transform: translate(40px,26px) scale(1.06);}
+    }
+
+    /* Navbar (main page style) */
+    .navbar{
+      position: sticky; top:0; z-index:2000;
+      background: rgba(var(--bg0rgb), .35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{
+      background: rgba(var(--bg0rgb), .70);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+    .navbar .navbar-collapse{
+      transition: all .2s ease;
+    }
+    @media (max-width: 992px){
+      .navbar .navbar-collapse{
+        background: rgba(var(--bg0rgb), .72);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        padding: .75rem;
+        margin-top: .75rem;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
+    .brand-badge{
+      width: 42px; height: 42px; border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .18),
+        rgba(var(--c2rgb), .18),
+        rgba(var(--c3rgb), .16)
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      font-weight: 800;
+    }
+    .nav-link:hover{
+      background: rgba(255,255,255,.07);
+      transform: translateY(-1px);
+    }
+    .nav-link.active{
+      background: rgba(var(--c1rgb), .10);
+      border: 1px solid rgba(var(--c1rgb), .18);
+    }
+
+    /* Buttons */
+    .btn-brand{
+      border:0; font-weight: 900; color:#120A12;
+      border-radius: 14px; padding: .74rem 1.05rem;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 16px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-brand:focus{ box-shadow: var(--shadow2), var(--ring); }
+
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+    .btn-soft:focus{ box-shadow: var(--ring2); }
+
+    /* Pills */
+    .pill{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.48rem .86rem;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      font-weight:900;
+      user-select:none;
+      font-size:.92rem;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      cursor:pointer;
+    }
+    .pill:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.08); }
+    .pill.active{
+      border-color: rgba(var(--c1rgb), .35);
+      background: rgba(var(--c1rgb), .12);
+    }
+
+    /* Glass + Cards */
+    .glass{
+      position: relative; z-index:1;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border:1px solid var(--border);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .glass::before{
+      content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 20% 20%, rgba(var(--c1rgb), .16), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, rgba(var(--c2rgb), .14), transparent 55%),
+        radial-gradient(closest-side at 60% 85%, rgba(var(--c3rgb), .12), transparent 55%);
+      opacity:.60; pointer-events:none; transform: translateY(-10px);
+    }
+
+    .cardx{
+      position: relative;
+      z-index:1;
+      height:100%;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--r1);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .cardx::after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius: var(--r1);
+      padding: 1px;
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .35),
+        rgba(var(--c2rgb), .30),
+        rgba(var(--c3rgb), .20),
+        transparent 70%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      opacity: .35;
+      pointer-events:none;
+    }
+    .cardx:hover{
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: rgba(255,255,255,.20);
+    }
+
+    .icon-b{
+      width: 48px; height: 48px; border-radius: 16px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      flex: 0 0 auto;
+    }
+
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text; background-clip:text; color: transparent;
+    }
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+
+    .badge-glass{
+      background: rgba(255,255,255,.06) !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      color: rgba(255,255,255,.90) !important;
+    }
+
+    /* Search */
+    .search{
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      padding: .78rem 1rem;
+      outline: none;
+    }
+    .search::placeholder{ color: rgba(255,255,255,.55); }
+    .search:focus{ box-shadow: var(--ring); border-color: rgba(var(--c1rgb), .35); }
+
+    /* Reveal */
+    .reveal{ opacity:0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-content{
+      background: rgba(var(--bg0rgb), .78);
+      border:1px solid rgba(255,255,255,.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--txt);
+      border-radius: 18px;
+    }
+    .modal-header, .modal-footer{ border-color: rgba(255,255,255,.10) !important; }
+
+    /* Accordion */
+    .accordion-item{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 18px !important;
+      overflow:hidden;
+    }
+    .accordion-button{
+      background: transparent !important;
+      color: rgba(255,255,255,.92) !important;
+      font-weight: 900;
+      box-shadow:none !important;
+    }
+    .accordion-button::after{ filter: invert(1) opacity(.85); }
+    .accordion-body{ color: rgba(255,255,255,.78); }
+
+    /* Footer */
+    footer{
+      position: relative; z-index:1;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(var(--bg0rgb), .35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255,255,255,.75);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .blob{ animation: none !important; }
+      .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+      html{ scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid"></div>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <!-- NAVBAR (LIKE MAIN PAGE + EXTRA LINKS) -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container" style="max-width:1150px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'deepfake' %}">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">Services</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+         
+          <li class="nav-item"><a class="nav-link active" href="{% url 'services' %}"><i class="bi bi-grid me-2"></i>Services</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about' %}"><i class="bi bi-info-circle me-2"></i>About</a></li>
+
+          <!-- If your project uses different URL names, replace these two links -->
+          <li class="nav-item"><a class="nav-link" href="/register/"><i class="bi bi-person-plus me-2"></i>Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="/login/"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
+        </ul>
+
+        <div class="ms-lg-3 d-flex flex-wrap gap-2 mt-3 mt-lg-0">
+          <button class="btn btn-soft btn-sm" id="themeBtn" type="button" title="Toggle theme">
+            <i class="bi bi-palette2 me-1"></i><span id="themeName">Sunset</span>
+          </button>
+          {% comment %} <a class="btn btn-brand btn-sm" href="{% url 'deepfake' %}">
+            <i class="bi bi-lightning-charge-fill me-2"></i>Start Detection
+          </a> {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="py-5">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="glass p-4 p-lg-5 reveal">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge badge-glass rounded-pill px-3 py-2"><i class="bi bi-lightning-charge me-1"></i>Fast Screening</span>
+              <span class="badge badge-glass rounded-pill px-3 py-2"><i class="bi bi-graph-up me-1"></i>Confidence Score</span>
+              <span class="badge badge-glass rounded-pill px-3 py-2"><i class="bi bi-eye me-1"></i>Explainable Hints</span>
+              <span class="badge badge-glass rounded-pill px-3 py-2"><i class="bi bi-shield-lock me-1"></i>Privacy-first</span>
+            </div>
+
+            <h1 class="fw-bold mb-2">Our <span class="grad-text">Services</span></h1>
+            <p class="muted mb-3">
+              DeepShield AI provides practical deepfake screening services for <b>images</b> and <b>videos</b>.
+              You get a clear <b>REAL/FAKE label</b>, confidence score, and indicators—plus recommended next steps.
+              This is useful for project demos, content verification, and security workflows.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <a class="btn btn-brand" href="{% url 'deepfake' %}">
+                <i class="bi bi-image me-2"></i>Check Image
+              </a>
+              <a class="btn btn-soft" href="{% url 'deepfake_video' %}">
+                <i class="bi bi-camera-video me-2"></i>Check Video
+              </a>
+            </div>
+
+            <div class="muted2 small mt-3">
+              Tip: Use clear face-visible media for best accuracy. For video, “fast mode” uses frame sampling for speed.
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="cardx p-4">
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-stars"></i></div>
+                <div>
+                  <div class="fw-bold">Human-friendly results</div>
+                  <div class="muted">Clean UI with label, confidence, indicators, and actionable guidance.</div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-speedometer2"></i></div>
+                <div>
+                  <div class="fw-bold">Fast video checks</div>
+                  <div class="muted">Sampling frames for quick output—perfect for responsive demo flow.</div>
+                </div>
+              </div>
+
+              <hr class="border border-white border-opacity-10 my-4">
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-b"><i class="bi bi-diagram-3"></i></div>
+                <div>
+                  <div class="fw-bold">API-ready design</div>
+                  <div class="muted">Integrate with Django/Flask endpoints and store results in DB.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK "HOW TO USE" -->
+        <div class="row g-3 mt-4">
+          <div class="col-6 col-md-3">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-upload me-2"></i>1) Upload</div>
+              <div class="muted small">Choose image/video</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-sliders me-2"></i>2) Process</div>
+              <div class="muted small">Normalize / sample</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-cpu me-2"></i>3) Predict</div>
+              <div class="muted small">Model inference</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="cardx p-3">
+              <div class="fw-bold"><i class="bi bi-check2-circle me-2"></i>4) Result</div>
+              <div class="muted small">Label + score + hints</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH + FILTERS -->
+        <div class="row g-3 mt-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent text-white border border-white border-opacity-10" style="border-radius:16px 0 0 16px;">
+                <i class="bi bi-search"></i>
+              </span>
+              <input id="searchBox" class="search form-control" style="border-radius:0 16px 16px 0;"
+                     placeholder="Search services (e.g., image, video, report, api, security, fast)…" />
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+              <span class="pill active" data-filter="all"><i class="bi bi-grid-3x3-gap"></i>All</span>
+              <span class="pill" data-filter="image"><i class="bi bi-image"></i>Image</span>
+              <span class="pill" data-filter="video"><i class="bi bi-camera-video"></i>Video</span>
+              <span class="pill" data-filter="security"><i class="bi bi-shield-lock"></i>Security</span>
+              <span class="pill" data-filter="platform"><i class="bi bi-boxes"></i>Platform</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID -->
+  <section class="pb-5">
+    <div class="container" style="max-width:1150px; position:relative; z-index:1;">
+      <div class="row g-4" id="servicesGrid">
+
+        <!-- 1 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="image"
+             data-tags="image deepfake real fake preview confidence grayscale binary">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-image"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Image Deepfake Detection</div>
+                <div class="muted">REAL/FAKE label + confidence + optional preview tabs.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Real/Fake</span>
+                  <span class="badge badge-glass rounded-pill">Confidence</span>
+                  <span class="badge badge-glass rounded-pill">Explain</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <a class="btn btn-brand btn-sm" href="{% url 'deepfake' %}">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>Try Now
+                  </a>
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Image Deepfake Detection"
+                          data-desc="Upload an image to detect REAL/FAKE. You get a confidence score and indicators that help explain suspicious artifacts.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="video"
+             data-tags="video deepfake real fake fast mode frames sampling countdown ratio">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-camera-video"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Video Deepfake Detection</div>
+                <div class="muted">Fast check using sampling + REAL/FAKE label + confidence.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Fast</span>
+                  <span class="badge badge-glass rounded-pill">Frames</span>
+                  <span class="badge badge-glass rounded-pill">Score</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <a class="btn btn-soft btn-sm" href="{% url 'deepfake_video' %}">
+                    <i class="bi bi-camera-video me-1"></i>Try Video
+                  </a>
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Video Deepfake Detection (Fast Mode)"
+                          data-desc="Videos are analyzed by sampling frames for speed. Output includes label + confidence + guidance. Best for quick verification and demos.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="security"
+             data-tags="security kyc verification fraud audit liveness recapture escalation">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-shield-lock"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Security Workflow Support</div>
+                <div class="muted">Recommendations for KYC / verification flows.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">KYC</span>
+                  <span class="badge badge-glass rounded-pill">Liveness</span>
+                  <span class="badge badge-glass rounded-pill">Audit</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Security Workflow Support"
+                          data-desc="If suspicious media is detected: block submission, request original capture, enforce liveness, and route to manual review.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="image"
+             data-tags="previews grayscale binary explainability thresholding quality">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-images"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Explainable Visual Hints</div>
+                <div class="muted">Indicators to help users understand the result.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Indicators</span>
+                  <span class="badge badge-glass rounded-pill">Transparency</span>
+                  <span class="badge badge-glass rounded-pill">UX</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Explainable Visual Hints"
+                          data-desc="The UI shows indicators like artifact probability and inconsistency patterns. This improves clarity for non-technical users.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="video"
+             data-tags="optimization fast mode frame skip seconds fps performance settings">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-speedometer"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Performance Optimization</div>
+                <div class="muted">Tune seconds/FPS/frame-skip for faster processing.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Max Seconds</span>
+                  <span class="badge badge-glass rounded-pill">Target FPS</span>
+                  <span class="badge badge-glass rounded-pill">Skip</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Performance Optimization"
+                          data-desc="Fast mode settings can process only first N seconds, reduce FPS and skip frames. Helps keep UX responsive on low hardware.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="platform"
+             data-tags="api integration django flask deployment database reports analytics">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-diagram-3"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">API / Backend Integration</div>
+                <div class="muted">Connect UI to endpoints and store results in DB.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Django</span>
+                  <span class="badge badge-glass rounded-pill">REST</span>
+                  <span class="badge badge-glass rounded-pill">DB</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="API / Backend Integration"
+                          data-desc="Integrate with /predict-image and /predict-video. Store filename, label, confidence, timestamp and user (optional) for audit and analytics dashboards.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="platform"
+             data-tags="reports pdf export summary download results evidence audit">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-file-earmark-text"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Result Reporting</div>
+                <div class="muted">Generate a clean summary for records and demos.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Summary</span>
+                  <span class="badge badge-glass rounded-pill">Export</span>
+                  <span class="badge badge-glass rounded-pill">Audit</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Result Reporting"
+                          data-desc="Create downloadable summaries (label, confidence, indicators, timestamp). Useful for project reports, moderation logs, and demonstrations.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 -->
+        <div class="col-md-6 col-lg-4 reveal svc"
+             data-cat="security"
+             data-tags="content moderation social media verification policy harmful misinformation">
+          <div class="cardx p-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="icon-b"><i class="bi bi-shield-check"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-bold mb-1">Content Moderation Support</div>
+                <div class="muted">Pre-screen suspicious content before publishing.</div>
+
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                  <span class="badge badge-glass rounded-pill">Pre-screen</span>
+                  <span class="badge badge-glass rounded-pill">Safety</span>
+                  <span class="badge badge-glass rounded-pill">Workflow</span>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                  <button class="btn btn-soft btn-sm"
+                          data-bs-toggle="modal" data-bs-target="#svcModal"
+                          data-title="Content Moderation Support"
+                          data-desc="Use as a first screening layer: flag suspicious posts, route to reviewer, and prevent accidental misinformation sharing.">
+                    <i class="bi bi-info-circle me-1"></i>Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NO RESULTS -->
+      <div id="noResults" class="glass p-4 mt-4 d-none reveal">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-b"><i class="bi bi-search"></i></div>
+          <div>
+            <div class="fw-bold">No matching services found</div>
+            <div class="muted">Try a different keyword or select “All”.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="glass p-4 mt-4 reveal">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="fw-bold mb-1">Ready to verify media authenticity?</h5>
+            <div class="muted">Start a detection and get your REAL/FAKE result with confidence.</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-brand" href="{% url 'deepfake' %}"><i class="bi bi-image me-2"></i>Image</a>
+            <a class="btn btn-soft" href="{% url 'deepfake_video' %}"><i class="bi bi-camera-video me-2"></i>Video</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ (More info) -->
+      <div class="glass p-4 mt-4 reveal">
+        <div class="d-flex align-items-center gap-2">
+          <div class="icon-b"><i class="bi bi-question-circle"></i></div>
+          <div>
+            <div class="fw-bold">FAQ</div>
+            <div class="muted2 small">Quick answers about services and usage.</div>
+          </div>
+        </div>
+
+        <div class="accordion accordion-flush mt-3" id="faqAcc">
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                Why is video processing slower than images?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Videos contain many frames. “Fast mode” samples fewer frames (first seconds + lower FPS) to reduce time while keeping useful screening quality.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                What should I do if content is detected as FAKE?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Don’t share it. Re-capture from the original source if possible, request liveness verification for identity flows, and escalate to manual review for high-stakes decisions.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                Can I store results for an admin dashboard?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Yes. Store label, confidence, indicators, filename, timestamp, and user info (optional) in your database. This helps build analytics and audit logs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="py-4">
+    <div class="container" style="max-width:1150px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+          <div class="lh-1">
+            <div class="fw-bold">DeepShield AI</div>
+            <small class="text-white-50">Services • Search • Filter • Modal Details • Main Theme</small>
+          </div>
+        </div>
+        <div class="text-white-50 small">© <span id="year"></span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DETAILS MODAL -->
+  <div class="modal fade" id="svcModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="modalTitle">Service</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0" id="modalDesc" style="color: rgba(255,255,255,.78);"></p>
+        </div>
+        <div class="modal-footer">
+          <a class="btn btn-brand" href="{% url 'deepfake' %}">
+            <i class="bi bi-lightning-charge-fill me-2"></i>Start Now
+          </a>
+          <button type="button" class="btn btn-soft" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-2"></i>Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // reveal
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+    // theme toggle (default sunset)
+    const themeBtn = document.getElementById("themeBtn");
+    const themeName = document.getElementById("themeName");
+    function applyTheme(t){
+      if(t === "aurora"){
+        document.documentElement.setAttribute("data-theme", "aurora");
+        themeName.textContent = "Aurora";
+      }else{
+        document.documentElement.removeAttribute("data-theme");
+        themeName.textContent = "Sunset";
+      }
+      localStorage.setItem("ds_theme", t);
+    }
+    applyTheme(localStorage.getItem("ds_theme") || "sunset");
+    themeBtn.addEventListener("click", ()=>{
+      const cur = localStorage.getItem("ds_theme") || "sunset";
+      applyTheme(cur === "aurora" ? "sunset" : "aurora");
+    });
+
+    // modal details
+    const modal = document.getElementById("svcModal");
+    modal.addEventListener("show.bs.modal", (e)=>{
+      const btn = e.relatedTarget;
+      if(!btn) return;
+      document.getElementById("modalTitle").textContent = btn.getAttribute("data-title") || "Service";
+      document.getElementById("modalDesc").textContent  = btn.getAttribute("data-desc") || "";
+    });
+
+    // search + filter
+    const searchBox = document.getElementById("searchBox");
+    const pills = document.querySelectorAll(".pill[data-filter]");
+    const cards = document.querySelectorAll(".svc");
+    const noRes = document.getElementById("noResults");
+
+    let activeFilter = "all";
+
+    function applyFilters(){
+      const q = (searchBox.value || "").trim().toLowerCase();
+      let shown = 0;
+
+      cards.forEach(c=>{
+        const cat = (c.getAttribute("data-cat") || "").toLowerCase();
+        const tags = (c.getAttribute("data-tags") || "").toLowerCase();
+
+        const matchCat = (activeFilter === "all") ? true : (cat === activeFilter);
+        const matchText = (!q) ? true : (tags.includes(q));
+
+        const ok = matchCat && matchText;
+        c.classList.toggle("d-none", !ok);
+        if(ok) shown += 1;
+      });
+
+      noRes.classList.toggle("d-none", shown !== 0);
+    }
+
+    pills.forEach(p=>{
+      p.addEventListener("click", ()=>{
+        pills.forEach(x=>x.classList.remove("active"));
+        p.classList.add("active");
+        activeFilter = p.getAttribute("data-filter") || "all";
+        applyFilters();
+      });
+    });
+
+    searchBox.addEventListener("input", applyFilters);
+    applyFilters();
+  </script>
+</body>
+</html>

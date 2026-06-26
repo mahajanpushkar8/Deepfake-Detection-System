@@ -1,0 +1,447 @@
+<!-- templates/login.html (UPDATED • WIDER CARD • MAIN THEME • NO CRISPY REQUIRED IN TEMPLATE • NAVBAR • ERROR DISPLAY) -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login • DeepShield AI</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* ===== MAIN PAGE THEME (MIDNIGHT SUNSET) ===== */
+      --bg0:#07040F;
+      --bg1:#0A0B1D;
+      --bg0rgb: 7,4,15;
+
+      --panel: rgba(255,255,255,.075);
+      --panel2: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.12);
+
+      --txt: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+
+      --c1:#FBBF24;   /* amber */
+      --c2:#FB7185;   /* rose */
+      --c3:#A78BFA;   /* violet */
+      --c4:#22C55E;   /* green */
+
+      --c1rgb: 251,191,36;
+      --c2rgb: 251,113,133;
+      --c3rgb: 167,139,250;
+
+      --shadow: 0 22px 85px rgba(0,0,0,.55);
+      --shadow2: 0 12px 40px rgba(0,0,0,.35);
+
+      --r1: 26px;
+      --ring: 0 0 0 .25rem rgba(var(--c2rgb), .18);
+    }
+
+    *{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    html,body{ height:100%; margin:0; }
+    body{
+      color: var(--txt);
+      background:
+        radial-gradient(900px 650px at 10% 10%, rgba(var(--c1rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(var(--c2rgb), .14), transparent 60%),
+        radial-gradient(900px 650px at 70% 90%, rgba(var(--c3rgb), .16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* noise overlay */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      opacity:.07;
+      mix-blend-mode: overlay;
+    }
+
+    /* blobs */
+    .blob{
+      position: fixed; width: 560px; height: 560px;
+      border-radius: 50%; filter: blur(80px);
+      opacity: .28; z-index: 0; pointer-events:none;
+      mix-blend-mode: screen; animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob.one{ left:-180px; top:-170px; background: rgba(var(--c1rgb), .55); }
+    .blob.two{ right:-190px; top:-190px; background: rgba(var(--c2rgb), .55); animation-delay: -4s; }
+    .blob.three{ left:22%; bottom:-280px; background: rgba(var(--c3rgb), .45); animation-delay: -7s; }
+    @keyframes blobFloat{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(44px, 28px) scale(1.06); }
+    }
+
+    /* navbar */
+    .navbar{
+      position: sticky; top:0; z-index:2000;
+      background: rgba(var(--bg0rgb), .35);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .navbar.scrolled{
+      background: rgba(var(--bg0rgb), .70);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+    .brand-badge{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(135deg,
+        rgba(var(--c1rgb), .18),
+        rgba(var(--c2rgb), .18),
+        rgba(var(--c3rgb), .16)
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+    .nav-link{
+      color: rgba(255,255,255,.84) !important;
+      border-radius: 12px;
+      padding: .62rem .9rem !important;
+      transition: transform .18s ease, background .18s ease;
+      font-weight: 800;
+    }
+    .nav-link:hover{ background: rgba(255,255,255,.07); transform: translateY(-1px); }
+
+    @media (max-width: 992px){
+      .navbar .navbar-collapse{
+        background: rgba(var(--bg0rgb), .72);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        padding: .75rem;
+        margin-top: .75rem;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
+    /* Center */
+    .center-wrap{
+      min-height: calc(100vh - 86px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 2.2rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Glass card (wider) */
+    .glass-card{
+      width: 100%;
+      max-width: 820px; /* ✅ wider login frame */
+      border-radius: var(--r1);
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.04));
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+      position: relative;
+    }
+    .glass-card:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(closest-side at 18% 18%, rgba(var(--c1rgb), .16), transparent 55%),
+        radial-gradient(closest-side at 80% 26%, rgba(var(--c2rgb), .14), transparent 55%),
+        radial-gradient(closest-side at 60% 92%, rgba(var(--c3rgb), .12), transparent 55%);
+      opacity:.65;
+      pointer-events:none;
+      transform: translateY(-10px);
+    }
+
+    .grad-text{
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+    .form-note{ color: var(--muted); font-size:.95rem; }
+    .divider{ border-color: rgba(255,255,255,0.08) !important; opacity: 1; }
+
+    /* inputs */
+    .form-control{
+      background: rgba(255,255,255,.06) !important;
+      border: 1px solid rgba(255,255,255,.14) !important;
+      color: rgba(255,255,255,.92) !important;
+      border-radius: 14px !important;
+      padding: .95rem .95rem !important;
+    }
+    .form-control::placeholder{ color: rgba(255,255,255,.55); }
+    .form-control:focus{
+      box-shadow: var(--ring) !important;
+      border-color: rgba(var(--c1rgb), .40) !important;
+    }
+    label{ color: rgba(255,255,255,.92); font-weight: 800; }
+
+    /* errors */
+    .err{
+      margin-top: .35rem;
+      padding: .55rem .75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(251,113,133,.30);
+      background: rgba(251,113,133,.10);
+      color: rgba(255,255,255,.92);
+      font-weight: 700;
+      font-size: .92rem;
+    }
+    .err ul{ margin:0; padding-left: 1.1rem; }
+    .err li{ margin: .15rem 0; }
+
+    /* buttons */
+    .btn-brand{
+      border:0;
+      font-weight: 900;
+      color:#120A12;
+      border-radius: 14px;
+      padding: .95rem 1.05rem;
+      background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+      box-shadow: 0 16px 45px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn-brand:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+
+    .btn-soft{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      padding: .95rem 1.05rem;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn-soft:hover{ transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+
+    a.link-accent{
+      color: rgba(var(--c1rgb), .95);
+      font-weight: 900;
+      text-decoration: none;
+    }
+    a.link-accent:hover{
+      color: rgba(var(--c2rgb), .95);
+      text-decoration: underline;
+    }
+
+    /* 2 column layout for nice login screen */
+    .login-grid{
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px){
+      .glass-card{ max-width: 560px; }
+      .login-grid{ grid-template-columns: 1fr; }
+    }
+
+    .side-card{
+      height:100%;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding: 18px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.42rem .82rem;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.88);
+      font-weight: 800;
+      font-size: .92rem;
+      user-select:none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container" style="max-width:1150px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'deepfake' %}">
+        <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold">DeepShield AI</div>
+          <small class="text-white-50">Login</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          
+          <li class="nav-item"><a class="nav-link" href="{% url 'index' %}"><i class=""></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'services' %}"><i class="bi bi-grid me-2"></i>Services</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about' %}"><i class="bi bi-info-circle me-2"></i>About</a></li>
+        </ul>
+
+        <div class="ms-lg-3 d-flex flex-wrap gap-2 mt-3 mt-lg-0">
+          <a class="btn btn-sm btn-brand" href="{% url 'register' %}">
+            <i class="bi bi-person-plus-fill me-2"></i>Register
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LOGIN CARD -->
+  <div class="center-wrap">
+    <div class="glass-card p-4 p-lg-5">
+      <div class="position-relative" style="z-index:1;">
+        <div class="login-grid">
+          <!-- LEFT: FORM -->
+          <div>
+            <div class="mb-3">
+              <h2 class="fw-black mb-1" style="font-weight: 900;">
+                Welcome to <span class="grad-text">DeepShield AI</span>
+              </h2>
+              <p class="form-note mb-0">Log in to access detection tools, results, and reports.</p>
+            </div>
+
+            {% if login_form.non_field_errors %}
+              <div class="err mb-3">{{ login_form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="POST" novalidate>
+              {% csrf_token %}
+
+              <!-- Username -->
+              <div class="mb-3">
+                <label class="form-label" for="id_username">Username</label>
+                <input
+                  type="text"
+                  name="username"
+                  id="id_username"
+                  class="form-control {% if login_form.username.errors %}is-invalid{% endif %}"
+                  placeholder="Enter username"
+                  value="{{ login_form.username.value|default_if_none:'' }}"
+                  required
+                  autocomplete="username"
+                />
+                {% if login_form.username.errors %}
+                  <div class="err">{{ login_form.username.errors }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Password -->
+              <div class="mb-2">
+                <label class="form-label" for="id_password">Password</label>
+                <div class="input-group">
+                  <input
+                    type="password"
+                    name="password"
+                    id="id_password"
+                    class="form-control {% if login_form.password.errors %}is-invalid{% endif %}"
+                    placeholder="Enter password"
+                    required
+                    autocomplete="current-password"
+                  />
+                  <button class="btn btn-outline-light border border-white border-opacity-10" type="button" id="toggleP" style="border-radius: 0 14px 14px 0;">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                {% if login_form.password.errors %}
+                  <div class="err">{{ login_form.password.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="d-grid mt-4">
+                <button class="btn btn-brand btn-lg" type="submit">
+                  <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                </button>
+              </div>
+
+              <div class="d-grid mt-2">
+                <a class="btn btn-soft btn-lg" href="{% url 'register' %}">
+                  <i class="bi bi-person-plus-fill me-2"></i> Create Account
+                </a>
+              </div>
+            </form>
+
+            <hr class="my-4 divider">
+
+            <p class="text-center form-note mb-0">
+              Having trouble logging in?
+              <a href="#" class="link-accent">Contact support</a>
+            </p>
+          </div>
+
+          <!-- RIGHT: INFO PANEL -->
+          <div class="side-card">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="brand-badge"><i class="bi bi-shield-check"></i></span>
+              <div class="lh-1">
+                <div class="fw-bold">Secure Access</div>
+                <small class="text-white-50">Privacy-first workflow</small>
+              </div>
+            </div>
+
+            <p class="form-note mb-3">
+              DeepShield AI helps detect deepfakes in images and videos using AI-based screening
+              and indicator-driven results.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="chip"><i class="bi bi-image"></i> Image</span>
+              <span class="chip"><i class="bi bi-camera-video"></i> Video</span>
+              <span class="chip"><i class="bi bi-activity"></i> Score</span>
+              <span class="chip"><i class="bi bi-eye"></i> Indicators</span>
+            </div>
+
+            <div class="side-card" style="background: rgba(255,255,255,.04); border-radius: 18px;">
+              <div class="fw-bold mb-1"><i class="bi bi-lightbulb me-2"></i>Tips for better results</div>
+              <ul class="text-white-50 mb-0" style="line-height: 1.9;">
+                <li>Use clear face-visible images/videos</li>
+                <li>Avoid extreme compression if possible</li>
+                <li>For video, short clips process faster</li>
+              </ul>
+            </div>
+
+            <div class="mt-3 text-white-50 small">
+              By logging in, you agree to responsible usage of this tool.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // navbar shadow
+    const nav = document.querySelector(".navbar");
+    window.addEventListener("scroll", ()=> nav.classList.toggle("scrolled", window.scrollY > 10));
+
+    // show/hide password
+    const toggle = document.getElementById("toggleP");
+    const pass = document.getElementById("id_password");
+    if(toggle && pass){
+      toggle.addEventListener("click", ()=>{
+        const isPwd = pass.getAttribute("type") === "password";
+        pass.setAttribute("type", isPwd ? "text" : "password");
+        toggle.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    }
+  </script>
+</body>
+</html>
